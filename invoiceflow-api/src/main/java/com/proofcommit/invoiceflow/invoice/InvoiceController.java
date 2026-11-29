@@ -6,7 +6,7 @@ import com.proofcommit.invoiceflow.invoice.InvoiceResponses.InvoiceResponse;
 import com.proofcommit.invoiceflow.invoice.InvoiceResponses.InvoiceSummary;
 import com.proofcommit.invoiceflow.invoice.InvoiceResponses.PaymentResponse;
 import java.util.UUID;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
