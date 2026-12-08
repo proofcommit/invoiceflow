@@ -7,6 +7,9 @@ PROJECT_JDK=${PROJECT_JDK:-"$HOME/.sdkman/candidates/java/21.0.8-tem"}
 OUT=${OUT:-"$PROJECT_ROOT/target/security-evidence"}
 TRIVY_IMAGE=${TRIVY_IMAGE:-aquasec/trivy:latest}
 TRIVY_CACHE=${TRIVY_CACHE:-"$HOME/.cache/trivy"}
+TRIVY_DB_REPOSITORY=${TRIVY_DB_REPOSITORY:-mirror.gcr.io/aquasec/trivy-db:2}
+TRIVY_JAVA_DB_REPOSITORY=${TRIVY_JAVA_DB_REPOSITORY:-mirror.gcr.io/aquasec/trivy-java-db:1}
+TRIVY_TIMEOUT=${TRIVY_TIMEOUT:-90m}
 SERVICES=(invoiceflow-api invoiceflow-notifications)
 
 usage() {
@@ -22,6 +25,9 @@ Optional environment variables:
   PROJECT_JDK   Java 21+ home for Maven (default: SDKMAN Java 21)
   TRIVY_IMAGE   Trivy Docker image (default: aquasec/trivy:latest)
   TRIVY_CACHE   Trivy database cache (default: ~/.cache/trivy)
+  TRIVY_DB_REPOSITORY   Vulnerability database (default: mirror.gcr.io/aquasec/trivy-db:2)
+  TRIVY_JAVA_DB_REPOSITORY   Java database (default: mirror.gcr.io/aquasec/trivy-java-db:1)
+  TRIVY_TIMEOUT   Database and scan timeout (default: 90m)
   NVD_API_KEY   Required for before and after scans; never written to reports.
 EOF
 }
@@ -60,6 +66,7 @@ run_owasp() {
 
 trivy_docker() {
   docker run --rm \
+    -e GODEBUG=http2client=0 \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v "$TRIVY_CACHE:/root/.cache/" \
     "$TRIVY_IMAGE" "$@"
@@ -82,7 +89,9 @@ run_trivy() {
 
     report="$OUT/trivy-$service-$phase.json"
     printf '\n==> Trivy scan %s:%s\n' "$service" "$phase"
-    if ! trivy_docker image --quiet --scanners vuln --format json \
+    if ! trivy_docker --timeout "$TRIVY_TIMEOUT" image --quiet --scanners vuln --format json \
+      --db-repository "$TRIVY_DB_REPOSITORY" \
+      --java-db-repository "$TRIVY_JAVA_DB_REPOSITORY" \
       "${database_args[@]}" "$service:$phase" >"$report"; then
       rm -f "$report"
       fail "Trivy scan failed for $service:$phase"
