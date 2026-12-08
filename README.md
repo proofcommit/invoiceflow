@@ -181,6 +181,18 @@ docker build --build-arg SERVICE=invoiceflow-api --tag invoiceflow-api:local .
 docker build --build-arg SERVICE=invoiceflow-notifications --tag invoiceflow-notifications:local .
 ```
 
+## Dependency and container CVE scans
+
+The scan script requires Docker, Maven, `jq`, Java 21 or newer for Maven, and an NVD API key exported as `NVD_API_KEY`. It leaves the application's Java target unchanged.
+
+```bash
+./scripts/security-scan.sh before
+./scripts/security-scan.sh after
+./scripts/security-scan.sh compare
+```
+
+`before` scans Maven dependencies and both service images. `after` repeats the scans with the same vulnerability databases and compares introduced and resolved CVEs. Reports are written to `target/security-evidence` by default; set `OUT` to override that directory.
+
 ## API errors
 
 Errors use a consistent JSON problem shape with `status`, `title`, `detail`, `instance`, and `timestamp`. Validation failures also include field errors.
