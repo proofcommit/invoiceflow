@@ -1,8 +1,21 @@
 # InvoiceFlow
 
-InvoiceFlow is an invoice and payment workflow with two Spring Boot services: a REST API and a notification consumer. The baseline is Spring Boot 2.7.18 on Java 17, using `javax.*` APIs and infrastructure versions appropriate to that generation.
+InvoiceFlow is an invoice and payment workflow with two Spring Boot services: a REST API and a notification consumer. This branch runs Spring Boot 3.0.13 on Java 17.
 
 It creates draft invoices, issues them, records partial or full external payments, prevents overpayment, and publishes invoice events through a transactional outbox. The notification service consumes those events and delivers invoice and payment emails through SMTP. It is an invoicing product, not a payment gateway: it records confirmed external payments and does not charge cards or move money.
+
+![InvoiceFlow architecture: a client calls the Invoice API, which saves invoices and outbox events to PostgreSQL in one transaction. A relay publishes them to RabbitMQ, and the notification service consumes them from a durable queue and sends email through SMTP.](docs/assets/architecture.png)
+
+## Migration record
+
+InvoiceFlow is ProofCommit's own reference application, not a client project. It is upgraded in public, one step at a time.
+
+| Step | Code | Write-up |
+| --- | --- | --- |
+| 2.7.18 baseline | [`boot-2.7-baseline`](https://github.com/proofcommit/invoiceflow/tree/boot-2.7-baseline) | |
+| 2.7.18 → 3.0.13 | [#1](https://github.com/proofcommit/invoiceflow/pull/1) | [Part 1](https://proofcommit.com/proof) |
+| 3.0.13 → 3.5.16 | [#2](https://github.com/proofcommit/invoiceflow/pull/2) | [Part 2](https://proofcommit.com/proof-spring-boot-3-5) |
+| 3.5.16 → 4.x | Next | |
 
 ## Product behavior
 
@@ -26,11 +39,11 @@ It creates draft invoices, issues them, records partial or full external payment
 ## Technology
 
 - Java 17
-- Spring Boot 2.7.18
+- Spring Boot 3.0.13
 - Spring MVC, Data JPA, Security, AMQP, Validation, and Actuator
 - PostgreSQL and Flyway
 - RabbitMQ publisher confirms and consumer queues
-- SMTP email delivery with JavaMail
+- SMTP email delivery with Jakarta Mail
 - JUnit 5, MockMvc, Awaitility, and Testcontainers
 - Mailpit for local email inspection
 - Docker and Docker Compose
